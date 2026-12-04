@@ -96,7 +96,7 @@ export async function addFriend(req, res, next) {
     if (!existing) {
       const a = Math.min(req.user.user_id, targetId);
       const b = Math.max(req.user.user_id, targetId);
-      await Friendship.create({ first_id: a, second_id: b });
+      await Friendship.create({ first_id: a, second_id: b, accepted: false });
     }
 
     res.redirect(`/user/${targetId}`);
@@ -140,6 +140,43 @@ export function me(req, res) {
   res.redirect(`/user/${req.user.user_id}`);
 }
 
+export async function acceptFriendRequest(req, res, next)
+{
+  try {
+    if (!req.user) return res.redirect('/auth/login');
+
+    const me = req.user.user_id;
+    const targetId = parseInt(req.params.id, 10);
+    if (isNaN(targetId)) return res.status(400).send('Некорректный id');
+    if (req.user.user_id === targetId) return res.redirect(`/user/${targetId}`);
+
+    const friendRequest = await Friendship.findOne({
+      where: {
+        [Op.and]: [{first_id: targetId}, {second_id: me}]
+      },
+      attributes: ['first_id']
+    });
+    
+    if (friendRequest.length === 0) return res.redirect(`/user/${targetId}`);
+
+    Friendship.update(
+      {
+        accepted: true
+      },
+      {
+        where: 
+        {
+          [Op.and]: [{first_id: targetId}, {second_id: me}]
+        }
+      }
+    )
+        
+    res.redirect('/user/friends')
+  } catch (err) {
+    next(err);
+  }
+}
+
 export async function listFriends(req, res, next) {
   try {
     if (!req.user) return res.redirect('/auth/login');
@@ -148,10 +185,19 @@ export async function listFriends(req, res, next) {
 
     const links = await Friendship.findAll({
       where: {
-        [Op.or]: [{ first_id: me }, { second_id: me }]
+        [Op.and]: [{accepted: true},  {[Op.or]: [{ first_id: me }, { second_id: me }]}]
       },
       attributes: ['first_id', 'second_id']
     });
+
+    const request_links = await Friendship.findAll({
+      where: {
+        [Op.and]: [{accepted: false},  { second_id: me }]
+      },
+      attributes: ['first_id'],
+    });
+
+    const requestIds = request_links.map(f => f.first_id);
 
     const friendIds = [
       ...new Set(
@@ -167,7 +213,15 @@ export async function listFriends(req, res, next) {
           order: [['nickname', 'ASC']]
         });
         
-    res.render('friends', { friends });
+    const requests = requestIds === 0
+    ? []
+    : await User.findAll({
+          where: { user_id: { [Op.in]: requestIds } },
+          attributes: ['user_id', 'nickname', 'avatar_path', 'status'],
+          order: [['nickname', 'ASC']]
+        });
+
+    res.render('friends', { friends, requests });
   } catch (err) {
     next(err);
   }

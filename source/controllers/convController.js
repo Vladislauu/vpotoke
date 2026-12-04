@@ -114,9 +114,17 @@ export async function createPage(req, res, next) {
 
     const links = await Friendship.findAll({
       where: {
-        [Op.or]: [
-          { first_id: me },
-          { second_id: me }
+        [Op.and]: [
+          {
+            accepted: true
+          },
+          {
+            [Op.or]:
+            [
+              {first_id: me},
+              {second_id: me}
+            ]
+          }
         ]
       },
       attributes: ['first_id', 'second_id']
@@ -162,7 +170,7 @@ export async function create(req, res, next) {
 
     //if (!userIds.includes(req.user.user_id)) userIds.push(req.user.user_id);
 
-    if (userIds.length < 2) {
+    if (userIds.length < 1) {
       return res.status(400).send('Выберите хотя бы одного участника');
     }
 

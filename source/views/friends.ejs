@@ -49,5 +49,30 @@
   <% } %>
 <% } %>
 
+<h1>Заявки в друзья</h1>
+
+<% if (requests.length === 0) { %>
+  <p>У вас нет непринятых заявок в друзья.</p>
+  <p>
+    Поделитесь своей ссылкой, чтобы вам отправили заявку!
+  </p>
+<% } else { %>
+  <% for (const f of requests) { %>
+    <div class="friend-row">
+      <img src="<%= f.avatar_path || '/static/default-avatar.jpg' %>"
+           alt="avatar">
+      <div class="name">
+        <a href="/user/<%= f.user_id %>"><%= f.nickname %></a>
+        <% if (f.status) { %>
+          <div><small><%= f.status %></small></div>
+        <% } %>
+      </div>
+      <form action="/user/<%= f.user_id %>/accept" method="post">
+        <button type="submit">Принять заявку</button>
+      </form>
+    </div>
+  <% } %>
+<% } %>
+
 </body>
 </html>

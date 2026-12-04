@@ -19,6 +19,7 @@ const Message = sequelize.define("message",
     },
     conv_id: {
         type: DataTypes.INTEGER,
+        primaryKey: true,
         allowNull: false,
         references: {
         model: "conv",

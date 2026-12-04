@@ -2,7 +2,8 @@ import {Router, urlencoded} from 'express';
 import {
   show, createPost,
   addFriend, removeFriend,
-  listFriends, me
+  listFriends, me,
+  acceptFriendRequest
 } from '../controllers/userController.js';
 
 const userRouter = Router();
@@ -16,6 +17,7 @@ userRouter.get('/friends', listFriends);
 
 userRouter.get('/:id', show);
 userRouter.post('/:id/post', createPost);
+userRouter.post('/:id/accept',   acceptFriendRequest);
 userRouter.post('/:id/friend',   addFriend);
 userRouter.post('/:id/unfriend', removeFriend);
 

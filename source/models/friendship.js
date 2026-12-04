@@ -20,6 +20,9 @@ const Friendship = sequelize.define("friendship",
         key: "user_id"
       }
     },
+    accepted: {
+      type: DataTypes.BOOLEAN,
+    },
   },
   {
     sequelize,
