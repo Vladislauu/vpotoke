@@ -1,11 +1,11 @@
 <header>
-  <nav>
+  <nav style="padding-left: 10%; padding-right: 10%;">
     <a href="/" class="button">Лента</a>
     <a href="/conv" class="button">Сообщения</a>
     <% if (locals.user) { %>
       <a href="/user/friends" class="button">Друзья</a>
       <a href="/user/<%= user.user_id %>" class="">
-        <img src="<%= user.avatar_path || '/static/default-avatar.jpg' %>"
+        <img src="<%= '/static'+profileUser.avatar_path || '/static/default-avatar.jpg' %>"
              alt="avatar" width="24" height="24">
         <%= user.nickname %>
       </a>

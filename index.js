@@ -1,5 +1,7 @@
 // index.js
 import express from 'express';
+import multer from 'multer';
+import fs from 'fs';
 import { createServer } from 'node:http';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
@@ -32,9 +34,31 @@ app.use((req, res, next) => {
     : null;
   next();
 });
+
+const storageConfig = multer.diskStorage(
+  {
+    destination: (req, file, cb) => {
+      cb(null, 'public/uploads');
+    },
+    filename: (req, file, cb) => {
+      cb(null, req.user.user_id+file.originalname);
+    }
+  }
+)
+
+const fileFilter = (req, file, cb) => {
+  if (file.mimetype === "image/png" ||
+  file.mimetype === "image/jpg" ||
+  file.mimetype === "image/jpeg") cb(null, true);
+  else cb(null, false);
+}
+
+app.use(multer({storage:storageConfig, fileFilter:fileFilter}).single("filedata"));
+
+
 app.use('/', mainRouter);
 
-// ─── Socket.IO ───
+
 const httpServer = createServer(app);
 initSocket(httpServer);
 

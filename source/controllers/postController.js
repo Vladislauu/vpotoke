@@ -3,15 +3,12 @@ import { Post, User, Subscription, PostSeen, Friendship } from '../models/index.
 
 export async function feed(req, res, next) {
   try {
-    if (!req.user) {
-      return res.render('feed', { posts: [] });
-    }
-
-    const me = req.user.user_id;
+    let profileUser = req.user;
+    const me = profileUser.user_id;
 
     const links = await Friendship.findAll({
       where: {
-        [Op.or]: [{ first_id: me }, { second_id: me }]
+        [Op.and]: [{accepted:true},{[Op.or]: [{ first_id: me }, { second_id: me }]}]
       },
       attributes: ['first_id', 'second_id']
     });
@@ -23,11 +20,11 @@ export async function feed(req, res, next) {
     ];
 
     if (friendIds.length === 0) {
-      return res.render('feed', { posts: [] });
+      return res.render('feed', { profileUser, posts: [] });
     }
 
     const posts = await Post.findAll({
-      where: { user_id: { [Op.in]: friendIds } },
+      where: {  user_id: { [Op.in]: friendIds } },
       include: [{
         model: User,
         as: 'user',
@@ -37,7 +34,9 @@ export async function feed(req, res, next) {
       limit: 50
     });
 
-    res.render('feed', { posts });
+    
+
+    res.render('feed', { profileUser, posts });
   } catch (err) {
     next(err);
   }

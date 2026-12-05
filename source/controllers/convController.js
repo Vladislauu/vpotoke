@@ -26,7 +26,10 @@ export async function index(req, res, next) {
 
     const convs = await loadUserConvs(req.user.user_id);
 
+    let profileUser = req.user;
+
     return res.render('convIndex', {
+      profileUser,
       convs,
       activeConv: null,
       messages: [],
@@ -89,8 +92,11 @@ export async function show(req, res, next) {
       const myRole = members.find(m=> m.user_id === req.user.user_id).role.name;
       const isAdmin = ((myRole.trim() === 'admin') || (myRole.trim() ==='moderator'));
 
+
+    let profileUser = req.user;
     res.render('convIndex', 
       { 
+        profileUser,
         convs, 
         activeConv, 
         messages, 
@@ -143,7 +149,9 @@ export async function createPage(req, res, next) {
           order: [['nickname', 'ASC']]
         });
 
-    res.render('convCreate', { users });
+    let profileUser = req.user;
+
+    res.render('convCreate', {profileUser, users });
   } catch (err) {
     next(err);
   }

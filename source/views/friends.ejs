@@ -12,9 +12,8 @@
       border-bottom: 1px solid #eee;
     }
     .friend-row img {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
+      width: 50px;
+      height: 50px;
     }
     .friend-row .name {
       flex: 1;
@@ -36,7 +35,7 @@
 <% } else { %>
   <% for (const f of friends) { %>
     <div class="friend-row">
-      <img src="<%= f.avatar_path || '/static/default-avatar.jpg' %>"
+      <img src="<%= '/static'+f.avatar_path || '/static/default-avatar.jpg' %>"
            alt="avatar">
       <div class="name">
         <a href="/user/<%= f.user_id %>"><%= f.nickname %></a>
@@ -61,7 +60,7 @@
 <% } else { %>
   <% for (const f of requests) { %>
     <div class="friend-row">
-      <img src="<%= f.avatar_path || '/static/default-avatar.jpg' %>"
+      <img src="<%= '/static'+f.avatar_path || '/static/default-avatar.jpg' %>"
            alt="avatar">
       <div class="name">
         <a href="/user/<%= f.user_id %>"><%= f.nickname %></a>

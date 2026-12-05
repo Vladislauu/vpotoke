@@ -3,7 +3,8 @@ import {
   show, createPost,
   addFriend, removeFriend,
   listFriends, me,
-  acceptFriendRequest
+  acceptFriendRequest,
+  updateAvatar
 } from '../controllers/userController.js';
 
 const userRouter = Router();
@@ -14,6 +15,7 @@ userRouter.use((req, res, next) => {
 })
 userRouter.get('/me', me);
 userRouter.get('/friends', listFriends);
+userRouter.post('/uploadAvatar', updateAvatar)
 
 userRouter.get('/:id', show);
 userRouter.post('/:id/post', createPost);

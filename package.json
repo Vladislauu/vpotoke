@@ -29,6 +29,7 @@
     "express-validator": "^7.3.2",
     "jsonwebtoken": "^9.0.3",
     "method-override": "^3.0.0",
+    "multer": "^2.5.0",
     "nodemon": "^3.1.14",
     "pg": "^8.23.1",
     "pg-hstore": "^2.3.4",

@@ -10,7 +10,7 @@
 <%- include('includes/header.ejs') %>
 
 <h1>
-  <img src="<%= profileUser.avatar_path || '/static/default-avatar.jpg' %>"
+  <img src="<%= '/static'+profileOwner.avatar_path || '/static/default-avatar.jpg' %>"
        alt="avatar" width="64" height="64">
   <%= profileUser.nickname %>
 </h1>
@@ -23,14 +23,19 @@
 
 <% if (isSelf) { %>
   <p><strong>Это ваша страница</strong></p>
+  <form action="/user/uploadAvatar" method="post" enctype="multipart/form-data">
+    <label>Обновить аватар</label>
+    <input type="file" name="filedata">
+    <button type="submit">Загрузить</button>
+  </form>
 <% } else if (locals.user) { %>
   <% if (isFriend) { %>
-    <form action="/user/<%= profileUser.user_id %>/unfriend"
+    <form action="/user/<%= profileOwner.user_id %>/unfriend"
           method="post" style="display:inline">
       <button type="submit">Удалить из друзей</button>
     </form>
   <% } else { %>
-    <form action="/user/<%= profileUser.user_id %>/friend"
+    <form action="/user/<%= profileOwner.user_id %>/friend"
           method="post" style="display:inline">
       <button type="submit">Добавить в друзья</button>
     </form>

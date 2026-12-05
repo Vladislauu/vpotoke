@@ -1,6 +1,7 @@
 // source/controllers/userController.js
 import { Op } from 'sequelize';
 import { User, Post, Friendship } from '../models/index.js';
+import { unlinkSync } from 'node:fs';
 
 // GET /user/:id — страница пользователя
 export async function show(req, res, next) {
@@ -8,10 +9,10 @@ export async function show(req, res, next) {
     const userId = parseInt(req.params.id, 10);
     if (isNaN(userId)) return res.status(400).send('Некорректный id');
 
-    const profileUser = await User.findByPk(userId, {
+    const profileOwner = await User.findByPk(userId, {
       attributes: ['user_id', 'nickname', 'avatar_path', 'status']
     });
-    if (!profileUser) return res.redirect('/user/friends');
+    if (!profileOwner) return res.redirect('/user/friends');
 
     const posts = await Post.findAll({
       where: { user_id: userId },
@@ -39,7 +40,9 @@ export async function show(req, res, next) {
       isFriend = !!f;
     }
 
-    res.render('user', { profileUser, posts, isFriend, isSelf });
+    let profileUser = req.user;
+
+    res.render('user', {profileUser, profileOwner, posts, isFriend, isSelf });
   } catch (err) {
     next(err);
   }
@@ -94,9 +97,7 @@ export async function addFriend(req, res, next) {
     });
 
     if (!existing) {
-      const a = Math.min(req.user.user_id, targetId);
-      const b = Math.max(req.user.user_id, targetId);
-      await Friendship.create({ first_id: a, second_id: b, accepted: false });
+      await Friendship.create({ first_id: req.user.user_id, second_id: targetId, accepted: false });
     }
 
     res.redirect(`/user/${targetId}`);
@@ -221,8 +222,42 @@ export async function listFriends(req, res, next) {
           order: [['nickname', 'ASC']]
         });
 
-    res.render('friends', { friends, requests });
+
+    let profileUser = req.user;
+    res.render('friends', {profileUser, friends, requests });
   } catch (err) {
     next(err);
   }
+}
+
+export async function updateAvatar(req, res, next) {
+  let filedata = req.file;
+  if (!filedata) return res.redirect('/user/me');
+  
+  let avatarPath = '/uploads/'+filedata.filename;
+
+  try
+  {
+    let oldPath = (await User.findByPk(req.user.user_id , {
+      attributes: ['avatar_path']
+    })).avatar_path.trim();
+    if (oldPath) unlinkSync('./public'+oldPath);
+  }
+  catch(err) 
+  {
+    console.log("file not found")
+  }
+
+  User.update(
+      {
+        avatar_path:avatarPath
+      },
+      {
+        where:
+        {
+          user_id:req.user.user_id
+        }
+      }
+    )
+  return res.redirect('/user/me');
 }
