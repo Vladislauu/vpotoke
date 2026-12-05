@@ -1,24 +1,19 @@
 <header>
   <nav>
-    <a href="/">Лента</a>
-    |
-    <a href="/conv">Сообщения</a>
-    |
+    <a href="/" class="button">Лента</a>
+    <a href="/conv" class="button">Сообщения</a>
     <% if (locals.user) { %>
-      <a href="/user/friends">Друзья</a>
-      |
-      <a href="/user/<%= user.user_id %>">
+      <a href="/user/friends" class="button">Друзья</a>
+      <a href="/user/<%= user.user_id %>" class="">
         <img src="<%= user.avatar_path || '/static/default-avatar.jpg' %>"
              alt="avatar" width="24" height="24">
         <%= user.nickname %>
       </a>
-      |
-      <a href="/auth/logout">Выйти</a>
+      <a href="/auth/logout" class="button">Выйти</a>
     <% } else { %>
-      <a href="/auth/login">Войти</a>
-      |
-      <a href="/auth/register">Регистрация</a>
+      <a href="/auth/login" class="button">Войти</a>
+      <a href="/auth/register" class="button">Регистрация</a>
     <% } %>
   </nav>
-  <hr>
+  <h1></h1>
 </header>

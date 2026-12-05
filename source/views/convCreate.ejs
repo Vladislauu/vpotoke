@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <title>Создать беседу</title>
+  <link rel="stylesheet" href="/static/styles/main.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/picnic">
 </head>
 <body>
 <%- include('includes/header.ejs') %>
@@ -30,9 +32,12 @@
     <% for (const u of users) { %>
       <label>
         <input type="checkbox" name="user_ids" value="<%= u.user_id %>">
-        <img src="<%= u.avatar_path || '/static/default-avatar.jpg' %>"
+        <span class="checkable">
+          <img src="<%= u.avatar_path || '/static/default-avatar.jpg' %>"
              width="20" height="20" alt="">
-        <%= u.nickname %>
+          <%= u.nickname %>
+        </span>
+        
       </label><br>
     <% } %>
   </fieldset>
